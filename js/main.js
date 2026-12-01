@@ -29,22 +29,17 @@ desktop.addEventListener("change", (event) => {
   if (event.matches) setMenu(false);
 });
 
-/* Portfolio-karusell (enligt annoteringen i Figma): går att scrolla fritt, tre projekt,
-   kortet i mitten visas till 100 % och övriga tonas ner. Klick eller tangentbordsfokus på
-   ett kort i bakgrunden flyttar det till mitten.
-   Desktop: loopar utan slut. Mobil: går från första till sista projektet, med pilar
-   som stegar ett projekt i taget och blir grå i början och slutet. */
+/* Portfolio-karusell (enligt annoteringen i Figma): går att scrolla fritt åt båda hållen,
+   tre projekt som loopar utan slut, kortet i mitten visas till 100 % och övriga tonas ner.
+   Klick eller tangentbordsfokus på ett kort i bakgrunden flyttar det till mitten.
+   Mobil: pilar ovanför kortet stegar ett projekt i taget. */
 const carousel = document.querySelector(".projects__carousel");
 
 if (carousel) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const loopQuery = window.matchMedia("(min-width: 768px)");
   const arrows = document.querySelectorAll(".projects__arrow");
   const originals = [...carousel.children];
   const count = originals.length;
-  let cards = originals;
-  let looping = false;
-  let active = -1;
 
   // Kopior före och efter gör att karusellen aldrig tar slut. De döljs för skärmläsare.
   const copy = (card) => {
@@ -55,18 +50,13 @@ if (carousel) {
     clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
     return clone;
   };
+  carousel.prepend(...originals.map(copy));
+  carousel.append(...originals.map(copy));
+  const cards = [...carousel.children];
+  let active = -1;
 
   const offsetFor = (card) =>
     card.offsetLeft + card.offsetWidth / 2 - carousel.clientWidth / 2;
-
-  const updateArrows = () => {
-    arrows.forEach((arrow) => {
-      const step = Number(arrow.dataset.direction);
-      const target = active + step;
-      const off = !looping && (target < 0 || target >= cards.length);
-      arrow.setAttribute("aria-disabled", String(off));
-    });
-  };
 
   const setActive = (index) => {
     if (index === active) return;
@@ -76,7 +66,6 @@ if (carousel) {
       card.classList.toggle("is-before", i < index);
       card.classList.toggle("is-after", i > index);
     });
-    updateArrows();
   };
 
   const nearest = () => {
@@ -93,7 +82,7 @@ if (carousel) {
     return best;
   };
 
-  // Byt utan animation, t.ex. från en kopia till originalkortet som ser likadant ut
+  // Byt utan animation till originalkortet som ser likadant ut
   const jumpTo = (index) => {
     carousel.classList.add("is-jumping");
     setActive(index);
@@ -105,10 +94,6 @@ if (carousel) {
 
   const settle = () => {
     const index = nearest();
-    if (!looping) {
-      setActive(index);
-      return;
-    }
     const original = count + (((index - count) % count) + count) % count;
     if (index !== original) jumpTo(original);
     else setActive(index);
@@ -119,19 +104,6 @@ if (carousel) {
       left: offsetFor(card),
       behavior: reduceMotion.matches ? "instant" : "smooth",
     });
-  };
-
-  const setLoop = (on) => {
-    carousel.querySelectorAll(".is-clone").forEach((clone) => clone.remove());
-    if (on) {
-      carousel.prepend(...originals.map(copy));
-      carousel.append(...originals.map(copy));
-    }
-    cards = [...carousel.children];
-    looping = on;
-    active = -1;
-    // Start: första projektet (på desktop med de andra två på var sin sida)
-    jumpTo(on ? count : 0);
   };
 
   let frame;
@@ -162,15 +134,16 @@ if (carousel) {
     if (card && !card.classList.contains("is-active")) goTo(card);
   });
 
+  // Pilarna stegar ett kort; kopiorna på båda sidor gör att det alltid finns ett nästa
   arrows.forEach((arrow) => {
     arrow.addEventListener("click", () => {
-      if (arrow.getAttribute("aria-disabled") === "true") return;
       const target = cards[active + Number(arrow.dataset.direction)];
       if (target) goTo(target);
     });
   });
 
   window.addEventListener("resize", () => jumpTo(active));
-  loopQuery.addEventListener("change", (event) => setLoop(event.matches));
-  setLoop(loopQuery.matches);
+
+  // Start: första projektet i mitten
+  jumpTo(count);
 }

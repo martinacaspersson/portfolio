@@ -202,7 +202,7 @@ h3 {
 }
 
 /* ---------- Navigation ---------- */
-/* Mobil (Figma: Navigation / Mobile): namn + Menu (ingen linje när menyn är stängd).
+/* Mobil (Figma: Navigation / Mobile): namn + Menu, ingen linje under.
    Öppen meny: Close i kursiv, länkarna i Link L (40px) med 64px avstånd. */
 .site-header {
   display: flex;
@@ -211,11 +211,6 @@ h3 {
   background-color: var(--background-primary);
   font-size: var(--text-link-sm);
   line-height: var(--line-height-link);
-}
-
-/* Linjen under menyn syns bara när mobilmenyn är öppen */
-.site-header.is-open {
-  border-bottom: 1px solid var(--border-secondary);
 }
 
 .site-header__bar {
@@ -319,7 +314,7 @@ h3 {
   grid-column: 1 / -1;
 }
 
-/* Pilar (Figma: Slider Controls, bara mobil). Safiros pilar som SVG, grå när de inte går att använda. */
+/* Pilar (Figma: Slider Controls, bara mobil). Safiros pilar som SVG. Karusellen loopar, så båda är alltid svarta. */
 .projects__controls {
   display: none;
 }
@@ -349,10 +344,6 @@ h3 {
   margin-right: 0.02em;
 }
 
-.projects__arrow[aria-disabled="true"] {
-  color: var(--text-tertiary);
-  cursor: default;
-}
 
 .projects__carousel {
   grid-column: 1 / -1;
