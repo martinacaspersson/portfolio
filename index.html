@@ -63,8 +63,17 @@
     <section class="projects grid" id="portfolio" aria-labelledby="projects-title">
       <h2 class="heading projects__title" id="projects-title">Portfolio</h2>
 
-      <ul class="projects__carousel" aria-label="Projects" tabindex="0">
+      <div class="projects__controls">
+        <button class="projects__arrow" type="button" data-direction="-1" aria-controls="projects-carousel" aria-label="Previous project" aria-disabled="true"><svg viewBox="0 0 26 22" aria-hidden="true" focusable="false"><path d="M1.98395 8.92805H25.088V12.128H1.98395C5.69595 12.128 11.936 14.816 11.936 21.056H8.51195C8.51195 13.792 3.00795 12.192 -4.57764e-05 12.192V8.86405C3.00795 8.86405 8.51195 7.26405 8.51195 4.76837e-05H11.936C11.936 6.24005 5.69595 8.92805 1.98395 8.92805Z" fill="currentColor"/></svg></button>
+        <button class="projects__arrow" type="button" data-direction="1" aria-controls="projects-carousel" aria-label="Next project"><svg viewBox="0 0 26 22" aria-hidden="true" focusable="false"><path d="M23.104 8.92805C19.392 8.92805 13.152 6.24005 13.152 4.76837e-05H16.576C16.576 7.26405 22.08 8.86405 25.088 8.86405V12.192C22.08 12.192 16.576 13.792 16.576 21.056H13.152C13.152 14.816 19.392 12.128 23.104 12.128H1.52588e-05V8.92805H23.104Z" fill="currentColor"/></svg></button>
+      </div>
+
+      <ul class="projects__carousel" id="projects-carousel" aria-label="Projects" tabindex="0">
         <li class="project-card">
+          <div class="project-card__info">
+            <h3 class="subheading project-card__title">Title 1</h3>
+            <a class="link-up project-card__link" href="#">Read more<span class="visually-hidden"> about Title 1</span></a>
+          </div>
           <figure class="media-card project-card__media">
             <picture>
               <source type="image/webp" srcset="assets/images/project-1-480.webp 480w, assets/images/project-1.webp 941w" sizes="(min-width: 768px) 64vw, calc(100vw - 32px)">
@@ -72,12 +81,12 @@
                 alt="Abstract fluid art in orange, pink and gold on a black background">
             </picture>
           </figure>
-          <div class="project-card__info">
-            <h3 class="subheading project-card__title">Title 1</h3>
-            <a class="link-up project-card__link" href="#">Read more<span class="visually-hidden"> about Title 1</span></a>
-          </div>
         </li>
         <li class="project-card">
+          <div class="project-card__info">
+            <h3 class="subheading project-card__title">Title 2</h3>
+            <a class="link-up project-card__link" href="#">Read more<span class="visually-hidden"> about Title 2</span></a>
+          </div>
           <figure class="media-card project-card__media">
             <picture>
               <source type="image/webp" srcset="assets/images/project-2-480.webp 480w, assets/images/project-2.webp 1081w" sizes="(min-width: 768px) 64vw, calc(100vw - 32px)">
@@ -85,12 +94,12 @@
                 alt="Still life painting of a flower bouquet in a vase on a dark background">
             </picture>
           </figure>
-          <div class="project-card__info">
-            <h3 class="subheading project-card__title">Title 2</h3>
-            <a class="link-up project-card__link" href="#">Read more<span class="visually-hidden"> about Title 2</span></a>
-          </div>
         </li>
         <li class="project-card">
+          <div class="project-card__info">
+            <h3 class="subheading project-card__title">Title 3</h3>
+            <a class="link-up project-card__link" href="#">Read more<span class="visually-hidden"> about Title 3</span></a>
+          </div>
           <figure class="media-card project-card__media">
             <picture>
               <source type="image/webp" srcset="assets/images/project-3-480.webp 480w, assets/images/project-3.webp 941w" sizes="(min-width: 768px) 64vw, calc(100vw - 32px)">
@@ -98,10 +107,6 @@
                 alt="Orange and white fluid art shaped like a flower on a pale blue background">
             </picture>
           </figure>
-          <div class="project-card__info">
-            <h3 class="subheading project-card__title">Title 3</h3>
-            <a class="link-up project-card__link" href="#">Read more<span class="visually-hidden"> about Title 3</span></a>
-          </div>
         </li>
       </ul>
     </section>

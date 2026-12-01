@@ -202,16 +202,20 @@ h3 {
 }
 
 /* ---------- Navigation ---------- */
-/* Mobil (Figma: Navigation / Mobile): namn + Menu, linje under.
+/* Mobil (Figma: Navigation / Mobile): namn + Menu (ingen linje när menyn är stängd).
    Öppen meny: Close i kursiv, länkarna i Link L (40px) med 64px avstånd. */
 .site-header {
   display: flex;
   flex-direction: column;
   padding: var(--grid-margin);
-  border-bottom: 1px solid var(--border-secondary);
   background-color: var(--background-primary);
   font-size: var(--text-link-sm);
   line-height: var(--line-height-link);
+}
+
+/* Linjen under menyn syns bara när mobilmenyn är öppen */
+.site-header.is-open {
+  border-bottom: 1px solid var(--border-secondary);
 }
 
 .site-header__bar {
@@ -258,7 +262,6 @@ h3 {
     flex-direction: row;
     align-items: flex-start;
     justify-content: space-between;
-    border-bottom: 0;
   }
 
   .js .site-header__toggle {
@@ -310,9 +313,45 @@ h3 {
 /* ---------- Portfolio (Figma: Project carousel) ---------- */
 /* Karusell med tre projekt som loopar. Kortet i mitten är aktivt; övriga tonas ner
    (bild 50 %, text 25 %). Desktop: aktivt kort 920px, korten bredvid 800px (skala 800/920).
-   Mobil: ett kort i taget över hela griden. Bildformat 920/749. */
+   Mobil: ett kort i taget över hela griden, pilar ovanför. Bildformat 920/749.
+   Titel och "Read more" ligger ovanför bilden. */
 .projects__title {
   grid-column: 1 / -1;
+}
+
+/* Pilar (Figma: Slider Controls, bara mobil). Safiros pilar som SVG, grå när de inte går att använda. */
+.projects__controls {
+  display: none;
+}
+
+.js .projects__controls {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  font-size: var(--text-subheading);
+}
+
+.projects__arrow {
+  display: flex;
+  align-items: flex-start;
+  height: 1.05em;
+}
+
+.projects__arrow svg {
+  display: block;
+  width: 0.8125em;
+  height: 0.6875em;
+  margin: 0.218em 0.046em 0;
+}
+
+.projects__arrow[data-direction="1"] svg {
+  margin-right: 0.02em;
+}
+
+.projects__arrow[aria-disabled="true"] {
+  color: var(--text-tertiary);
+  cursor: default;
 }
 
 .projects__carousel {
@@ -424,10 +463,14 @@ h3 {
     transform-origin: left center;
   }
 
-  /* Textraden följer bildens nya bredd och underkant */
+  .js .projects__controls {
+    display: none;
+  }
+
+  /* Textraden följer bildens nya bredd och överkant */
   .project-card__info {
     width: calc(100% * var(--scale));
-    transform: translateY(calc((var(--scale) - 1) / 2 * var(--card-w) * 749 / 920));
+    transform: translateY(calc((1 - var(--scale)) / 2 * var(--card-w) * 749 / 920));
   }
 
   .project-card.is-before .project-card__info {
