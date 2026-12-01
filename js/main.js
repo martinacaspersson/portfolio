@@ -29,43 +29,111 @@ desktop.addEventListener("change", (event) => {
   if (event.matches) setMenu(false);
 });
 
-/* Projektbildspel: pilarna bläddrar en bild i taget och tonas ner i början/slutet. */
-const slider = document.querySelector(".projects__slider");
-const arrows = document.querySelectorAll(".projects__arrow");
+/* Portfolio-karusell (enligt annoteringen i Figma): går att scrolla fritt åt båda hållen,
+   tre projekt som loopar, kortet i mitten visas till 100 % och övriga tonas ner.
+   Klick eller tangentbordsfokus på ett kort i bakgrunden flyttar det till mitten. */
+const carousel = document.querySelector(".projects__carousel");
 
-if (slider && arrows.length) {
+if (carousel) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const originals = [...carousel.children];
+  const count = originals.length;
 
-  const updateArrows = () => {
-    const maxScroll = slider.scrollWidth - slider.clientWidth;
-    arrows.forEach((arrow) => {
-      const direction = Number(arrow.dataset.direction);
-      const atEnd = direction < 0
-        ? slider.scrollLeft <= 1
-        : slider.scrollLeft >= maxScroll - 1;
-      // aria-disabled i stället för disabled så att tangentbordsfokus ligger kvar på knappen
-      arrow.setAttribute("aria-disabled", String(atEnd));
+  // Kopior före och efter gör att karusellen aldrig tar slut. De döljs för skärmläsare.
+  const copy = (card) => {
+    const clone = card.cloneNode(true);
+    clone.classList.add("is-clone");
+    clone.setAttribute("aria-hidden", "true");
+    clone.querySelectorAll("a, button").forEach((el) => el.setAttribute("tabindex", "-1"));
+    clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    return clone;
+  };
+  carousel.prepend(...originals.map(copy));
+  carousel.append(...originals.map(copy));
+  const cards = [...carousel.children];
+  let active = -1;
+
+  const offsetFor = (card) =>
+    card.offsetLeft + card.offsetWidth / 2 - carousel.clientWidth / 2;
+
+  const setActive = (index) => {
+    if (index === active) return;
+    active = index;
+    cards.forEach((card, i) => {
+      card.classList.toggle("is-active", i === index);
+      card.classList.toggle("is-before", i < index);
+      card.classList.toggle("is-after", i > index);
     });
   };
 
-  arrows.forEach((arrow) => {
-    arrow.addEventListener("click", () => {
-      if (arrow.getAttribute("aria-disabled") === "true") return;
-      const card = slider.querySelector(".projects__card");
-      const step = card.offsetWidth + parseFloat(getComputedStyle(slider).columnGap);
-      slider.scrollBy({
-        left: Number(arrow.dataset.direction) * step,
-        behavior: reduceMotion.matches ? "auto" : "smooth",
-      });
+  const nearest = () => {
+    const center = carousel.scrollLeft + carousel.clientWidth / 2;
+    let best = 0;
+    let distance = Infinity;
+    cards.forEach((card, i) => {
+      const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
+      if (d < distance) {
+        distance = d;
+        best = i;
+      }
     });
-  });
+    return best;
+  };
+
+  // Byt utan animation till originalkortet som ser likadant ut
+  const jumpTo = (index) => {
+    carousel.classList.add("is-jumping");
+    setActive(index);
+    carousel.scrollTo({ left: offsetFor(cards[index]), behavior: "instant" });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => carousel.classList.remove("is-jumping"));
+    });
+  };
+
+  const settle = () => {
+    const index = nearest();
+    const original = count + (((index - count) % count) + count) % count;
+    if (index !== original) jumpTo(original);
+    else setActive(index);
+  };
+
+  const goTo = (card) => {
+    carousel.scrollTo({
+      left: offsetFor(card),
+      behavior: reduceMotion.matches ? "instant" : "smooth",
+    });
+  };
 
   let frame;
-  const scheduleUpdate = () => {
+  carousel.addEventListener("scroll", () => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(updateArrows);
-  };
-  slider.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate);
-  updateArrows();
+    frame = requestAnimationFrame(() => setActive(nearest()));
+  }, { passive: true });
+
+  if ("onscrollend" in window) {
+    carousel.addEventListener("scrollend", settle);
+  } else {
+    let timer;
+    carousel.addEventListener("scroll", () => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, 150);
+    }, { passive: true });
+  }
+
+  carousel.addEventListener("click", (event) => {
+    const card = event.target.closest(".project-card");
+    if (!card || card.classList.contains("is-active")) return;
+    event.preventDefault();
+    goTo(card);
+  });
+
+  carousel.addEventListener("focusin", (event) => {
+    const card = event.target.closest(".project-card");
+    if (card && !card.classList.contains("is-active")) goTo(card);
+  });
+
+  window.addEventListener("resize", () => jumpTo(active));
+
+  // Start: första projektet i mitten, de andra två på var sin sida
+  jumpTo(count);
 }

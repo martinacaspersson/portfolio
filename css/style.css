@@ -307,120 +307,131 @@ h3 {
   aspect-ratio: 1920 / 1080;
 }
 
-/* ---------- Project preview ---------- */
-/* Mobil (Figma: Project preview 5:4): titel, text, bildspel, "Read more".
-   Desktop (Figma: Project preview 4:5): titel, text och pilar på en rad, bildspel under. */
-.projects__title,
-.projects__text,
-.projects__slider,
-.projects__read-more {
+/* ---------- Portfolio (Figma: Project carousel) ---------- */
+/* Karusell med tre projekt som loopar. Kortet i mitten är aktivt; övriga tonas ner
+   (bild 50 %, text 25 %). Desktop: aktivt kort 920px, korten bredvid 800px (skala 800/920).
+   Mobil: ett kort i taget över hela griden. Bildformat 920/749. */
+.projects__title {
   grid-column: 1 / -1;
 }
 
-.projects__controls {
-  display: none;
-}
-
-/* Bildspelet går ut till skärmkanten men startar i linje med griden.
-   content-box gör att höjden räknas från gridbredden (Figma: 1416/1150). */
-.projects__slider {
-  box-sizing: content-box;
+.projects__carousel {
+  grid-column: 1 / -1;
+  position: relative;
+  container-type: inline-size;
   display: flex;
+  align-items: flex-start;
   gap: var(--grid-gap);
-  aspect-ratio: 1416 / 1150;
   margin-inline: calc(-1 * var(--grid-margin));
   padding-inline: var(--grid-margin);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--grid-margin);
   scrollbar-width: none;
 }
 
-.projects__slider::-webkit-scrollbar {
+.projects__carousel::-webkit-scrollbar {
   display: none;
 }
 
-.projects__card {
-  flex: 0 0 auto;
-  height: 100%;
-  aspect-ratio: 4 / 5;
-  scroll-snap-align: start;
+.projects__carousel:focus-visible {
+  outline-offset: -2px;
 }
 
-.projects__read-more {
+.project-card {
+  --card-w: 100cqw; /* karusellens innerbredd = gridens bredd */
+  --scale: 1;
+  flex: 0 0 var(--card-w);
+  display: flex;
+  flex-direction: column;
+  gap: var(--grid-gap);
+  scroll-snap-align: center;
+  transition: opacity 0.4s ease;
+}
+
+.project-card__media {
+  aspect-ratio: 920 / 749;
+  transition: transform 0.4s ease;
+}
+
+.project-card__info {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  font-size: var(--text-link-sm);
-  font-style: italic;
-  line-height: var(--line-height-link);
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  transition: width 0.4s ease, transform 0.4s ease, opacity 0.4s ease;
 }
 
-.projects__read-more img {
+.project-card__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-card__link {
   flex: none;
+  font-size: var(--text-link-sm);
+  line-height: var(--line-height-link);
+  white-space: nowrap;
 }
 
-.projects__read-more:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+.js .project-card:not(.is-active) {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.js .project-card:not(.is-active) .project-card__info {
+  opacity: 0.5;
+}
+
+/* Under ett osynligt hopp i loopen ska inget animeras */
+.projects__carousel.is-jumping .project-card,
+.projects__carousel.is-jumping .project-card * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-card * {
+    transition: none !important;
+  }
 }
 
 @media (min-width: 768px) {
-  .projects__title {
-    grid-column: 1 / span 5;
+  .projects__carousel {
+    padding-block: var(--grid-margin);
   }
 
-  .projects__text {
-    grid-column: 6 / span 5;
+  /* 920 av gridens 1392px vid 1440 */
+  .project-card {
+    --card-w: calc(100cqw * 920 / 1392);
   }
 
-  .js .projects__controls {
-    display: flex;
-    grid-column: 11 / span 2;
-    justify-content: space-between;
-    padding: 8px;
-    font-size: var(--text-subheading);
+  .js .project-card:not(.is-active) {
+    --scale: 0.869565;
   }
 
-  /* Pilarna är Figmas Safiro-pilar exporterade som SVG (webbfontens pil ser annorlunda ut).
-     Mått i em så de skalar med Title 2: 26×22 i en 34px hög rad vid 32px. */
-  .projects__arrow {
-    display: flex;
-    align-items: flex-start;
-    height: 1.05em;
+  /* Bilden krymper mot det aktiva kortet så avståndet förblir 24px */
+  .project-card__media {
+    transform: scale(var(--scale));
   }
 
-  .projects__arrow svg {
-    display: block;
-    width: 0.8125em;
-    height: 0.6875em;
-    margin: 0.218em 0.046em 0;
+  .project-card.is-before .project-card__media {
+    transform-origin: right center;
   }
 
-  .projects__arrow[data-direction="1"] svg {
-    margin-right: 0.02em;
+  .project-card.is-after .project-card__media {
+    transform-origin: left center;
   }
 
-  /* Figma: korten är 920×1149 och sticker ut ~9px över och under bildspelets ram (1416/1150).
-     Negativ marginal i % (räknas på gridbredden) håller sektionens höjd som i Figma. */
-  .projects__slider {
-    aspect-ratio: 1392 / 1149;
-    margin-block: -0.6642%;
+  /* Textraden följer bildens nya bredd och underkant */
+  .project-card__info {
+    width: calc(100% * var(--scale));
+    transform: translateY(calc((var(--scale) - 1) / 2 * var(--card-w) * 749 / 920));
   }
 
-  .projects__card {
-    aspect-ratio: 920 / 1149;
-  }
-
-  .projects__arrow[aria-disabled="true"] {
-    color: var(--text-tertiary);
-    cursor: default;
-  }
-
-  .projects__read-more {
-    display: none;
+  .project-card.is-before .project-card__info {
+    margin-left: auto;
   }
 }
 

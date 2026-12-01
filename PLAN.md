@@ -85,16 +85,21 @@ Varje steg avslutas med att jag jämför mot Figma i webbläsaren (375px och 144
 - [x] **Steg 10 – Finputs**: kontroll på mellanbredder (768, 1024, 1280), tillgänglighet (alt-texter,
   fokusmarkering, tangentbord), HTML-validering, sista jämförelse mot Figma.
 
+- [x] **Steg 11 – Figma-uppdatering (2026-12-01)**: projektsektionen ersatt av "Portfolio"-karusell
+  enligt annoteringen (fri scroll, tre projekt som loopar, kort i bakgrunden tonas ner till 50 %,
+  klick/fokus flyttar kortet till mitten), menyn "Case" → "Portfolio", "Final art"-raderna under Education borttagna.
+
 ## Öppna frågor
 
-- "Read more" (mobil, projektsektionen) får sin länk senare – just nu `href="#"`.
+- Footern säger fortfarande "Case" i Figma medan menyn säger "Portfolio" – länken går till Portfolio-sektionen.
+
+- "Read more" på projektkorten får sina länkar senare – just nu `href="#"`.
 - Projektbilderna har Unsplash+-vattenstämplar – licensierade versioner behövs innan sajten publiceras.
 - Hur ser designen ut mellan 375 och 1440? Figma har bara de två ramarna, så mellanläget tolkar jag
   (se Responsivitet ovan) och vi stämmer av i steg 10.
 
 ## Kända avvikelser från Figma (medvetna)
 
-- Mobilens projektrubrik heter "Title 1" (desktoptexten används överallt) – Figma mobil säger "Project 1".
 - Mejlknappen i mobilfootern visar normalläget (vanlig text) och hover-läget (kursiv + kuvert) enligt komponenten Link email; Figmas mobilram visar hover-läget.
 - Kompetenssektionen på mobil är ~2px högre än i Figma (webbläsaren avrundar radhöjden).
 - Surfplatta (768–1023px) har egen layout för ingress, About me och kompetenser eftersom Figma bara har 375 och 1440.
